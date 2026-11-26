@@ -21,7 +21,7 @@
   <meta name="theme-color" content="#1452a3" />
   <title>Fabrica de bolsas impresas | Embalajes GB</title>
   <link rel="icon" href="assets/icono-embalajes-gb.png" />
-  <link rel="stylesheet" href="css/styles.css?v=20261125-cotizador-compacto" />
+  <link rel="stylesheet" href="css/styles.css?v=20261126-cotizar-limpio" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -321,7 +321,7 @@
       <form id="formularioCotizacionWhatsapp" class="formulario-cotizacion">
         <div class="campo-formulario-cotizacion">
           <label for="tiposProductoCotizacion">Tipo de bolsa</label>
-          <select name="tipoProducto" id="tiposProductoCotizacion">
+          <select name="tipoProducto" id="tiposProductoCotizacion" required>
             <option value="">Elegir tipo de bolsa</option>
             <option value="Camiseta">Camiseta</option>
             <option value="Troquel ovalo">Troquel ovalo</option>
@@ -357,10 +357,13 @@
             <small class="ayuda-campo">Completa ancho, largo y espesor si lo sabes</small>
             <input name="medida" type="hidden" />
           </div>
-          <label class="campo-tercio-cotizacion">
-            <span>Cantidad</span>
-            <input name="cantidad" type="text" inputmode="numeric" placeholder="Ej: 10.000 unidades" />
-          </label>
+          <div class="campo-formulario-cotizacion campo-tercio-cotizacion">
+            <label for="cantidadCotizacion" data-etiqueta-cantidad>Cantidad</label>
+            <select name="cantidad" id="cantidadCotizacion" disabled>
+              <option value="">Elegir modelo</option>
+            </select>
+            <input id="cantidadLibreCotizacion" type="text" inputmode="numeric" placeholder="Ej: 10.000 unidades" hidden disabled />
+          </div>
           <label class="campo-tercio-cotizacion">
             <span>Material</span>
             <select name="material" id="materialCotizacion">
@@ -464,9 +467,9 @@
   </footer>
 <script src="data/tipos-bolsa.js"></script>
   <script src="js/tipos-bolsa.js?v=20261125-selector-compacto"></script>
-  <script src="data/precios.js?v=20261125234936"></script>
-  <script src="js/imagenes-productos.js?v=20261125234936"></script>
-  <script src="js/main.js?v=20260906223219"></script>
+  <script src="data/precios.js?v=20261126123526"></script>
+  <script src="js/imagenes-productos.js?v=20261126123526"></script>
+  <script src="js/main.js?v=20261126-cotizar-limpio"></script>
   <!-- GoatCounter visitas EmbalajesGB-Web: codigo configurado: embalajesgb. -->
   <script data-goatcounter="https://embalajesgb.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>

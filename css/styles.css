@@ -10,7 +10,7 @@
   --suave: #f4f8f3;
   --linea: #dbe7d8;
   --advertencia: #fff8df;
-  --encabezado-fondo: rgba(255, 255, 255, 0.97);
+  --encabezado-fondo: #ffffff;
   --sombra-encabezado: rgba(25, 90, 46, 0.08);
   --altura-encabezado: 0px;
   --lista-precios-izquierda: 0px;
@@ -246,6 +246,10 @@ dd {
   margin-top: 36px;
   padding-top: 26px;
   border-top: 1px solid var(--linea);
+}
+
+.cotizacion-web {
+  scroll-margin-top: calc(var(--altura-encabezado) + 12px);
 }
 
 .grilla-productos,
@@ -543,6 +547,11 @@ dd {
   margin-top: 0;
   margin-bottom: 0;
   box-shadow: 0 8px 18px var(--sombra-encabezado);
+}
+
+.encabezado-lista-precios.esta-fijo.fuera-de-lista {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .espaciador-lista-precios {

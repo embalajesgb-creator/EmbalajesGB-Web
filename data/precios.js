@@ -1,5 +1,5 @@
 window.LISTA_PRECIOS_PUBLICADA = {
-  "actualizado": "25-11-2026 23:49",
+  "actualizado": "26-11-2026 12:35",
   "total": 115,
   "articulos": [
     {

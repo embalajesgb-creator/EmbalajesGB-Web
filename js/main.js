@@ -476,6 +476,7 @@ let posicionNaturalListaPrecios = 0;
 let encabezadoTablaPreciosFijo;
 let articulosListaPrecios = [];
 let reubicacionListaPreciosPendiente;
+let reubicacionCotizacionPendiente;
 
 function actualizarAlturaEncabezado() {
   const encabezado = document.querySelector('.encabezado');
@@ -511,6 +512,7 @@ function actualizarEncabezadoListaPrecios() {
   const izquierda = mainRect ? mainRect.left + espacioHorizontal : 0;
   const ancho = mainRect ? mainRect.width - (espacioHorizontal * 2) : window.innerWidth;
   const debeFijarse = window.scrollY + altoEncabezado >= posicionNaturalListaPrecios;
+  const seccionPrecios = document.getElementById('lista-precios');
 
   document.documentElement.style.setProperty('--altura-encabezado', `${altoEncabezado}px`);
   document.documentElement.style.setProperty('--lista-precios-izquierda', `${izquierda - expandirEncabezado}px`);
@@ -519,10 +521,15 @@ function actualizarEncabezadoListaPrecios() {
 
   encabezadoLista.classList.toggle('esta-fijo', debeFijarse);
   espaciadorListaPrecios.classList.toggle('activo', debeFijarse);
+  // Conservar el espaciador evita saltos al salir de Precios y volver a entrar.
+  const fueraDeLista = debeFijarse && seccionPrecios
+    && seccionPrecios.getBoundingClientRect().bottom <= altoEncabezado + encabezadoLista.offsetHeight;
+  encabezadoLista.classList.toggle('fuera-de-lista', Boolean(fueraDeLista));
   actualizarEncabezadoTablaPrecios();
 }
 
 function mostrarInicioListaPrecios() {
+  cancelAnimationFrame(reubicacionCotizacionPendiente);
   cancelAnimationFrame(reubicacionListaPreciosPendiente);
   reubicacionListaPreciosPendiente = requestAnimationFrame(() => {
     const tabla = document.querySelector('.tabla-precios-web table');
@@ -540,6 +547,42 @@ function mostrarInicioListaPrecios() {
       behavior: 'instant',
     });
     actualizarEncabezadoListaPrecios();
+  });
+}
+
+function mostrarInicioCotizacion() {
+  cancelAnimationFrame(reubicacionCotizacionPendiente);
+  cancelAnimationFrame(reubicacionListaPreciosPendiente);
+  reubicacionCotizacionPendiente = requestAnimationFrame(() => {
+    const seccion = document.getElementById('cotiza-tu-pedido');
+    const encabezado = document.querySelector('.encabezado');
+    if (!seccion || !encabezado) return;
+
+    const alinear = () => {
+      actualizarEncabezadoListaPrecios();
+      const margen = encabezado.getBoundingClientRect().height + 12;
+      window.scrollTo({
+        top: Math.max(0, seccion.getBoundingClientRect().top + window.scrollY - margen),
+        behavior: 'instant',
+      });
+      actualizarEncabezadoListaPrecios();
+    };
+    // Al fijarse los encabezados, su espaciador puede cambiar el inicio de la seccion.
+    alinear();
+    alinear();
+  });
+}
+
+function prepararEnlacesCotizacion() {
+  document.querySelectorAll('a[href="#cotiza-tu-pedido"]').forEach((enlace) => {
+    enlace.addEventListener('click', (evento) => {
+      if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+      evento.preventDefault();
+      if (window.location.hash !== '#cotiza-tu-pedido') {
+        window.history.pushState(null, '', '#cotiza-tu-pedido');
+      }
+      mostrarInicioCotizacion();
+    });
   });
 }
 
@@ -594,7 +637,8 @@ function actualizarEncabezadoTablaPrecios() {
     .join(' ');
   const altoTitulos = titulosRect.height;
   const limiteSuperior = encabezadoLista.getBoundingClientRect().bottom;
-  const debeFijarse = titulosRect.top <= limiteSuperior && tablaRect.bottom > limiteSuperior + altoTitulos;
+  const debeFijarse = !encabezadoLista.classList.contains('fuera-de-lista')
+    && titulosRect.top <= limiteSuperior && tablaRect.bottom > limiteSuperior + altoTitulos;
 
   document.documentElement.style.setProperty('--tabla-precios-izquierda', `${tablaRect.left}px`);
   document.documentElement.style.setProperty('--tabla-precios-ancho', `${tablaRect.width}px`);
@@ -690,7 +734,110 @@ async function cargarListaPrecios() {
   } catch (error) {
     estado.textContent = 'Lista pendiente de publicacion.';
     tabla.innerHTML = '<tr><td colspan="6">Todavia no hay precios publicados en la web.</td></tr>';
+  } finally {
+    if (window.location.hash === '#cotiza-tu-pedido') mostrarInicioCotizacion();
   }
+}
+
+const CANTIDADES_COTIZACION = [1000, 2000, 3000, 4000, 5000, 10000, 15000, 20000, 30000, 40000, 50000];
+
+function ejeCantidadCotizacion(tipo) {
+  const ejes = {
+    camiseta: 'medidaLargo',
+    'troquel ovalo': 'medidaAncho',
+    'lateral comun': 'medidaAncho',
+    'lateral con solapa adhesiva': 'medidaAncho',
+  };
+  return ejes[normalizarBusqueda(tipo).replace(/\s+/g, ' ')] || null;
+}
+
+function centimetrosCotizacion(valor) {
+  const coincidencia = String(valor || '').trim().match(/^(\d+(?:[.,]\d+)?|[.,]\d+)\s*(?:cm)?$/i);
+  if (!coincidencia) return null;
+  const numero = Number(coincidencia[1].replace(',', '.'));
+  return Number.isFinite(numero) && numero > 0 ? numero : null;
+}
+
+function cantidadesPermitidasCotizacion(tipo, ancho, largo) {
+  const eje = ejeCantidadCotizacion(tipo);
+  if (!eje) return [];
+  const centimetros = centimetrosCotizacion(eje === 'medidaLargo' ? largo : ancho);
+  if (centimetros === null) return [];
+  // Mil metros son 100.000 cm; el minimo se redondea hacia arriba a miles.
+  const minimo = Math.ceil(100 / centimetros) * 1000;
+  return CANTIDADES_COTIZACION.filter(cantidad => cantidad >= minimo);
+}
+
+function actualizarCantidadCotizacion(formulario) {
+  const tipo = formulario.elements.tipoProducto;
+  const selector = formulario.querySelector('#cantidadCotizacion');
+  const libre = formulario.querySelector('#cantidadLibreCotizacion');
+  const etiqueta = formulario.querySelector('[data-etiqueta-cantidad]');
+  if (!tipo || !selector || !libre || !etiqueta) return;
+
+  const eje = ejeCantidadCotizacion(tipo.value);
+  const manual = Boolean(tipo.value) && !eje;
+  selector.hidden = manual;
+  selector.name = manual ? '' : 'cantidad';
+  libre.hidden = !manual;
+  libre.disabled = !manual;
+  libre.name = manual ? 'cantidad' : '';
+  etiqueta.htmlFor = manual ? libre.id : selector.id;
+  formulario.elements.medidaAncho.setCustomValidity('');
+  formulario.elements.medidaLargo.setCustomValidity('');
+  selector.setCustomValidity('');
+  if (manual) {
+    selector.disabled = true;
+    return;
+  }
+
+  const opciones = cantidadesPermitidasCotizacion(tipo.value,
+    formulario.elements.medidaAncho.value, formulario.elements.medidaLargo.value);
+  const anterior = Number(selector.value);
+  const pendiente = !tipo.value ? 'Elegir modelo'
+    : centimetrosCotizacion(formulario.elements[eje]?.value) === null
+      ? (eje === 'medidaLargo' ? 'Indicar largo (cm)' : 'Indicar ancho (cm)')
+      : 'Supera 50.000 unidades';
+  selector.replaceChildren(...(opciones.length
+    ? [new Option('-', ''), ...opciones.map(cantidad => new Option(formatearCantidadMiles(cantidad), String(cantidad)))]
+    : [new Option(pendiente, '')]));
+  selector.disabled = opciones.length === 0;
+  if (opciones.length) selector.value = opciones.includes(anterior) ? String(anterior) : '';
+}
+
+function prepararCantidadCotizacion(formulario) {
+  for (const nombre of ['tipoProducto', 'medidaAncho', 'medidaLargo']) {
+    for (const evento of ['input', 'change']) {
+      formulario.elements[nombre]?.addEventListener(evento, () => actualizarCantidadCotizacion(formulario));
+    }
+  }
+  formulario.querySelector('#cantidadCotizacion')?.addEventListener('change', evento => {
+    evento.currentTarget.setCustomValidity('');
+  });
+  formulario.addEventListener('reset', () => setTimeout(() => actualizarCantidadCotizacion(formulario), 0));
+  actualizarCantidadCotizacion(formulario);
+}
+
+function validarCantidadCotizacion(formulario) {
+  const tipo = formulario.elements.tipoProducto.value;
+  const eje = ejeCantidadCotizacion(tipo);
+  if (eje) {
+    const medida = formulario.elements[eje];
+    const nombre = eje === 'medidaLargo' ? 'largo' : 'ancho';
+    const opciones = cantidadesPermitidasCotizacion(tipo,
+      formulario.elements.medidaAncho.value, formulario.elements.medidaLargo.value);
+    const cantidad = formulario.elements.cantidad;
+    medida.setCustomValidity('');
+    cantidad.setCustomValidity('');
+    if (centimetrosCotizacion(medida.value) === null) {
+      medida.setCustomValidity('Ingresa el ' + nombre + ' en centimetros para calcular la cantidad minima.');
+    } else if (!opciones.length) {
+      medida.setCustomValidity('Con esta medida, el minimo supera 50.000 bolsas. Revisa el ' + nombre + '.');
+    } else if (!opciones.includes(Number(cantidad.value))) {
+      cantidad.setCustomValidity('Elegi una de las cantidades disponibles para esta medida.');
+    }
+  }
+  return formulario.reportValidity();
 }
 
 function camposCotizacionDesdeFormulario(formulario) {
@@ -709,7 +856,7 @@ function camposCotizacionDesdeFormulario(formulario) {
     ['Zona', datos.get('zonaEntrega')],
     ['Tipo de bolsa', datos.get('tipoProducto')],
     ['Medida (ancho, largo y espesor)', datos.get('medida')],
-    ['Cantidad', datos.get('cantidad')],
+    ['Cantidad', formatearCantidadMiles(datos.get('cantidad'))],
     ['Material', material],
   ];
   campos.push(['Color material', colorMaterial]);
@@ -733,14 +880,14 @@ function capitalizarPrimerLetra(valor) {
 
 function normalizarCamposCotizacion(formulario) {
   const cantidad = formulario.elements.cantidad;
-  if (cantidad) cantidad.value = formatearCantidadMiles(cantidad.value);
+  if (cantidad?.tagName === 'INPUT') cantidad.value = formatearCantidadMiles(cantidad.value);
 
   const nombreCliente = formulario.elements.nombreCliente;
   if (nombreCliente) nombreCliente.value = capitalizarPrimerLetra(nombreCliente.value);
 }
 
 function prepararFormatoCamposCotizacion(formulario) {
-  const cantidad = formulario.elements.cantidad;
+  const cantidad = formulario.querySelector('#cantidadLibreCotizacion');
   if (cantidad) {
     cantidad.addEventListener('input', () => {
       const formateado = formatearCantidadMiles(cantidad.value);
@@ -838,6 +985,7 @@ function prepararFormularioCotizacion() {
   const formulario = document.getElementById('formularioCotizacionWhatsapp');
   if (!formulario) return;
 
+  prepararCantidadCotizacion(formulario);
   prepararFormatoCamposCotizacion(formulario);
   prepararMedidaCotizacion(formulario);
   actualizarCamposCondicionalesCotizacion(formulario);
@@ -847,11 +995,13 @@ function prepararFormularioCotizacion() {
 
   formulario.addEventListener('submit', (evento) => {
     evento.preventDefault();
+    if (!validarCantidadCotizacion(formulario)) return;
     const mensaje = mensajeCotizacionWhatsapp(camposCotizacionDesdeFormulario(formulario));
     window.open(urlWhatsApp(mensaje), '_blank', 'noopener');
   });
 
   document.getElementById('enviarCotizacionEmail')?.addEventListener('click', () => {
+    if (!validarCantidadCotizacion(formulario)) return;
     const mensaje = mensajeCotizacionWhatsapp(camposCotizacionDesdeFormulario(formulario));
     abrirEmailCotizacion(mensaje);
   });
@@ -862,6 +1012,7 @@ prepararEncabezadoListaPrecios();
 prepararEncabezadoTablaPrecios();
 prepararFormularioCotizacion();
 prepararEnlacesListaPrecios();
+prepararEnlacesCotizacion();
 renderizarProductosDestacados();
 window.addEventListener('scroll', actualizarEncabezadoListaPrecios, { passive: true });
 window.addEventListener('resize', () => {
@@ -872,9 +1023,11 @@ window.addEventListener('load', () => {
   prepararEncabezadoListaPrecios();
   prepararEncabezadoTablaPrecios();
   if (window.location.hash === '#lista-precios') mostrarInicioListaPrecios();
+  if (window.location.hash === '#cotiza-tu-pedido') mostrarInicioCotizacion();
 });
 window.addEventListener('hashchange', () => {
   if (window.location.hash === '#lista-precios') mostrarInicioListaPrecios();
+  if (window.location.hash === '#cotiza-tu-pedido') mostrarInicioCotizacion();
 });
 cargarListaPrecios();
 
