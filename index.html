@@ -21,7 +21,7 @@
   <meta name="theme-color" content="#1452a3" />
   <title>Fabrica de bolsas impresas | Embalajes GB</title>
   <link rel="icon" href="assets/icono-embalajes-gb.png" />
-  <link rel="stylesheet" href="css/styles.css?v=20260808204954" />
+  <link rel="stylesheet" href="css/styles.css?v=20261125-cotizador-compacto" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -319,91 +319,100 @@
         <p>Completa los datos principales y envialos directo por WhatsApp.</p>
       </div>
       <form id="formularioCotizacionWhatsapp" class="formulario-cotizacion">
-        <label>
-          <span>Tipo de bolsa</span>
-          <input name="tipoProducto" type="text" list="tiposProductoCotizacion" placeholder="Elegir o escribir otro tipo de bolsa" />
-          <datalist id="tiposProductoCotizacion">
-            <option value="Camiseta"></option>
-            <option value="Troquel ovalo"></option>
-            <option value="Lateral comun"></option>
-            <option value="Lateral con solapa adhesiva"></option>
-            <option value="Otro"></option>
-          </datalist>
-        </label>
-        <div class="campo-formulario-cotizacion campo-medida-cotizacion">
-          <span>Medida</span>
-          <small class="ayuda-campo">Completa ancho, largo y espesor si los tenes.</small>
-          <div class="medida-guiada" data-medida-guiada aria-label="Medida de la bolsa">
-            <label class="medida-segmento" data-medida-segmento="ancho">
-              <span>Ancho</span>
-              <input name="medidaAncho" type="text" placeholder="40 cm" autocomplete="off" />
-            </label>
-            <label class="medida-segmento" data-medida-segmento="largo">
-              <span>Largo</span>
-              <input name="medidaLargo" type="text" placeholder="50 cm" autocomplete="off" />
-            </label>
-            <label class="medida-segmento" data-medida-segmento="espesor">
-              <span>Espesor</span>
-              <input name="medidaEspesor" type="text" placeholder="30 mic" autocomplete="off" />
-            </label>
-          </div>
-          <input name="medida" type="hidden" />
-        </div>
-        <label>
-          <span>Cantidad</span>
-          <input name="cantidad" type="text" inputmode="numeric" placeholder="Ej: 10.000 unidades" />
-        </label>
-        <label>
-          <span>Material</span>
-          <select name="material" id="materialCotizacion">
-            <option value="BD">BD</option>
-            <option value="AD">AD</option>
-            <option value="PP">PP</option>
-          </select>
-        </label>
-        <label id="campoColorMaterialCotizacion">
-          <span>Color material</span>
-          <select name="colorMaterial" id="colorMaterialCotizacion">
-            <option value="Cristal">Cristal</option>
-            <option value="Blanco">Blanco</option>
+        <div class="campo-formulario-cotizacion">
+          <label for="tiposProductoCotizacion">Tipo de bolsa</label>
+          <select name="tipoProducto" id="tiposProductoCotizacion">
+            <option value="">Elegir tipo de bolsa</option>
+            <option value="Camiseta">Camiseta</option>
+            <option value="Troquel ovalo">Troquel ovalo</option>
+            <option value="Lateral comun">Lateral comun</option>
+            <option value="Lateral con solapa adhesiva">Lateral con solapa adhesiva</option>
             <option value="Otro">Otro</option>
           </select>
-        </label>
-        <label id="campoOtroColorMaterialCotizacion" hidden>
-          <span>Otro color</span>
-          <input name="otroColorMaterial" type="text" placeholder="Especificar color del material" />
-        </label>
-        <label>
-          <span>Impresion</span>
-          <select name="impresion" id="impresionCotizacion">
-            <option value="No">No</option>
-            <option value="Si">Si</option>
-          </select>
-        </label>
-        <label class="campo-impresion-cotizacion" hidden>
-          <span>Cantidad de colores</span>
-          <select name="cantidadColoresImpresion">
-            <option value="1">1 color</option>
-            <option value="2">2 colores</option>
-            <option value="3">3 colores</option>
-            <option value="4">4 colores</option>
-          </select>
-        </label>
-        <label class="campo-impresion-cotizacion" hidden>
-          <span>Lado de impresion</span>
-          <select name="carasImpresion">
-            <option value="1 lado">1 lado</option>
-            <option value="Ambos lados">Ambos lados</option>
-          </select>
-        </label>
-        <label>
-          <span>Nombre del cliente</span>
-          <input name="nombreCliente" type="text" placeholder="Nombre o comercio" autocapitalize="words" />
-        </label>
-        <label>
-          <span>Zona</span>
-          <input name="zonaEntrega" type="text" placeholder="Localidad o barrio" />
-        </label>
+          <figure class="tipo-bolsa-vista-previa" aria-label="Muestra del tipo de bolsa">
+            <img alt="" hidden />
+          </figure>
+          <label id="campoOtroTipoProducto" hidden>
+            <span>Otro tipo de bolsa</span>
+            <input name="otroTipoProducto" type="text" placeholder="Especificar tipo de bolsa" disabled />
+          </label>
+        </div>
+        <div class="campos-cotizacion">
+          <div class="campo-formulario-cotizacion campo-medida-cotizacion campo-tercio-cotizacion">
+            <span>Medida</span>
+            <div class="medida-guiada" data-medida-guiada aria-label="Medida de la bolsa">
+              <label class="medida-segmento" data-medida-segmento="ancho">
+                <span>Ancho</span>
+                <input name="medidaAncho" type="text" placeholder="40 cm" autocomplete="off" />
+              </label>
+              <label class="medida-segmento" data-medida-segmento="largo">
+                <span>Largo</span>
+                <input name="medidaLargo" type="text" placeholder="50 cm" autocomplete="off" />
+              </label>
+              <label class="medida-segmento" data-medida-segmento="espesor">
+                <span>Espesor</span>
+                <input name="medidaEspesor" type="text" placeholder="30 mic" autocomplete="off" />
+              </label>
+            </div>
+            <small class="ayuda-campo">Completa ancho, largo y espesor si lo sabes</small>
+            <input name="medida" type="hidden" />
+          </div>
+          <label class="campo-tercio-cotizacion">
+            <span>Cantidad</span>
+            <input name="cantidad" type="text" inputmode="numeric" placeholder="Ej: 10.000 unidades" />
+          </label>
+          <label class="campo-tercio-cotizacion">
+            <span>Material</span>
+            <select name="material" id="materialCotizacion">
+              <option value="BD">BD</option>
+              <option value="AD">AD</option>
+              <option value="PP">PP</option>
+            </select>
+          </label>
+          <label id="campoColorMaterialCotizacion">
+            <span>Color material</span>
+            <select name="colorMaterial" id="colorMaterialCotizacion">
+              <option value="Cristal">Cristal</option>
+              <option value="Blanco">Blanco</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </label>
+          <label id="campoOtroColorMaterialCotizacion" hidden>
+            <span>Otro color</span>
+            <input name="otroColorMaterial" type="text" placeholder="Especificar color del material" />
+          </label>
+          <label>
+            <span>Impresion</span>
+            <select name="impresion" id="impresionCotizacion">
+              <option value="No">No</option>
+              <option value="Si">Si</option>
+            </select>
+          </label>
+          <label class="campo-impresion-cotizacion" hidden>
+            <span>Cantidad de colores</span>
+            <select name="cantidadColoresImpresion">
+              <option value="1">1 color</option>
+              <option value="2">2 colores</option>
+              <option value="3">3 colores</option>
+              <option value="4">4 colores</option>
+            </select>
+          </label>
+          <label class="campo-impresion-cotizacion" hidden>
+            <span>Lado de impresion</span>
+            <select name="carasImpresion">
+              <option value="1 lado">1 lado</option>
+              <option value="Ambos lados">Ambos lados</option>
+            </select>
+          </label>
+          <label>
+            <span>Nombre del cliente</span>
+            <input name="nombreCliente" type="text" placeholder="Nombre o comercio" autocapitalize="words" />
+          </label>
+          <label>
+            <span>Zona</span>
+            <input name="zonaEntrega" type="text" placeholder="Localidad o barrio" />
+          </label>
+        </div>
         <label class="campo-ancho">
           <span>Observaciones</span>
           <textarea name="observaciones" rows="4" placeholder="Detalles, uso, plazos o referencias del pedido"></textarea>
@@ -453,13 +462,17 @@
     <span>Embalajes GB</span>
     <span>Bolsas, embalajes y cotizaciones por WhatsApp</span>
   </footer>
-  <script src="data/precios.js?v=20261022214704"></script>
-  <script src="js/imagenes-productos.js?v=20261022214704"></script>
+<script src="data/tipos-bolsa.js"></script>
+  <script src="js/tipos-bolsa.js?v=20261125-selector-compacto"></script>
+  <script src="data/precios.js?v=20261125234936"></script>
+  <script src="js/imagenes-productos.js?v=20261125234936"></script>
   <script src="js/main.js?v=20260906223219"></script>
   <!-- GoatCounter visitas EmbalajesGB-Web: codigo configurado: embalajesgb. -->
   <script data-goatcounter="https://embalajesgb.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
   <!-- Fin GoatCounter visitas EmbalajesGB-Web -->
+
+
 </body>
 </html>
 
