@@ -21,7 +21,12 @@
   <meta name="theme-color" content="#1452a3" />
   <title>Fabrica de bolsas impresas | Embalajes GB</title>
   <link rel="icon" href="assets/icono-embalajes-gb.png" />
-  <link rel="stylesheet" href="css/styles.css?v=20261126-cotizar-limpio" />
+  <script>
+    if (new URLSearchParams(window.location.search).get('vista') === 'cotizacion') {
+      document.documentElement.classList.add('solo-cotizacion');
+    }
+  </script>
+  <link rel="stylesheet" href="css/styles.css?v=20261126-solicitud-cotizacion" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -467,9 +472,9 @@
   </footer>
 <script src="data/tipos-bolsa.js"></script>
   <script src="js/tipos-bolsa.js?v=20261125-selector-compacto"></script>
-  <script src="data/precios.js?v=20261126123526"></script>
-  <script src="js/imagenes-productos.js?v=20261126123526"></script>
-  <script src="js/main.js?v=20261126-cotizar-limpio"></script>
+  <script src="data/precios.js?v=20261126125258"></script>
+  <script src="js/imagenes-productos.js?v=20261126125258"></script>
+  <script src="js/main.js?v=20261126-solicitud-cotizacion"></script>
   <!-- GoatCounter visitas EmbalajesGB-Web: codigo configurado: embalajesgb. -->
   <script data-goatcounter="https://embalajesgb.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>

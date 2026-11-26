@@ -252,6 +252,31 @@ dd {
   scroll-margin-top: calc(var(--altura-encabezado) + 12px);
 }
 
+.solo-cotizacion .navegacion,
+.solo-cotizacion main > :not(#cotiza-tu-pedido),
+.solo-cotizacion .encabezado-tabla-precios-fijo,
+.solo-cotizacion .whatsapp-flotante,
+.solo-cotizacion .pie {
+  display: none !important;
+}
+
+.solo-cotizacion main {
+  padding-top: 24px;
+}
+
+.solo-cotizacion .cotizacion-web {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.solo-cotizacion .titulo-seccion h1 {
+  max-width: none;
+  color: var(--azul);
+  font-size: 24px;
+  line-height: 1.25;
+}
+
 .grilla-productos,
 .grilla-info {
   display: grid;

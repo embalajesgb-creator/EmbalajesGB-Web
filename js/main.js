@@ -1,3 +1,4 @@
+const VISTA_SOLO_COTIZACION = document.documentElement.classList.contains('solo-cotizacion');
 const WHATSAPP_NUMERO = '541164902019';
 const MENSAJE_INICIAL_WHATSAPP = 'Hola Embalajes GB, quiero hacer una consulta/cotización.';
 const CATEGORIAS_PUBLICAS = [
@@ -1007,29 +1008,47 @@ function prepararFormularioCotizacion() {
   });
 }
 
+function prepararVistaSoloCotizacion() {
+  document.title = 'Solicitud de cotizacion | Embalajes GB';
+  const titulo = document.querySelector('#cotiza-tu-pedido .titulo-seccion h2');
+  if (titulo) {
+    const tituloSolicitud = document.createElement('h1');
+    tituloSolicitud.textContent = 'Solicitud de cotizacion';
+    titulo.replaceWith(tituloSolicitud);
+  }
+  document.querySelector('.marca')?.setAttribute('href', '#cotiza-tu-pedido');
+  prepararEnlacesCotizacion();
+  window.addEventListener('resize', actualizarAlturaEncabezado);
+  window.addEventListener('load', actualizarAlturaEncabezado);
+}
+
 actualizarAlturaEncabezado();
-prepararEncabezadoListaPrecios();
-prepararEncabezadoTablaPrecios();
 prepararFormularioCotizacion();
-prepararEnlacesListaPrecios();
-prepararEnlacesCotizacion();
-renderizarProductosDestacados();
-window.addEventListener('scroll', actualizarEncabezadoListaPrecios, { passive: true });
-window.addEventListener('resize', () => {
+if (VISTA_SOLO_COTIZACION) {
+  prepararVistaSoloCotizacion();
+} else {
   prepararEncabezadoListaPrecios();
   prepararEncabezadoTablaPrecios();
-});
-window.addEventListener('load', () => {
-  prepararEncabezadoListaPrecios();
-  prepararEncabezadoTablaPrecios();
-  if (window.location.hash === '#lista-precios') mostrarInicioListaPrecios();
-  if (window.location.hash === '#cotiza-tu-pedido') mostrarInicioCotizacion();
-});
-window.addEventListener('hashchange', () => {
-  if (window.location.hash === '#lista-precios') mostrarInicioListaPrecios();
-  if (window.location.hash === '#cotiza-tu-pedido') mostrarInicioCotizacion();
-});
-cargarListaPrecios();
+  prepararEnlacesListaPrecios();
+  prepararEnlacesCotizacion();
+  renderizarProductosDestacados();
+  window.addEventListener('scroll', actualizarEncabezadoListaPrecios, { passive: true });
+  window.addEventListener('resize', () => {
+    prepararEncabezadoListaPrecios();
+    prepararEncabezadoTablaPrecios();
+  });
+  window.addEventListener('load', () => {
+    prepararEncabezadoListaPrecios();
+    prepararEncabezadoTablaPrecios();
+    if (window.location.hash === '#lista-precios') mostrarInicioListaPrecios();
+    if (window.location.hash === '#cotiza-tu-pedido') mostrarInicioCotizacion();
+  });
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#lista-precios') mostrarInicioListaPrecios();
+    if (window.location.hash === '#cotiza-tu-pedido') mostrarInicioCotizacion();
+  });
+  cargarListaPrecios();
+}
 
 
 
