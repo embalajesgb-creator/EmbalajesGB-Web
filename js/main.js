@@ -253,6 +253,8 @@ function normalizarArticuloPublico(articulo, indice) {
     precio_minorista_formateado: precioMinoristaFormateado,
     precio_mayorista: precioMayorista,
     precio_mayorista_formateado: precioMayoristaFormateado,
+    minorista_por_una: articulo.minorista_por_una,
+    mayorista_por_una: articulo.mayorista_por_una,
     precio_bulto: precioBulto,
     precio_bulto_formateado: precioBultoFormateado,
     cantidad_bulto: cantidadBulto,
@@ -441,6 +443,12 @@ function mensajeProducto(articulo) {
   ].join('\n');
 }
 
+function comparacionPorUna(importe) {
+  return importe
+    ? `<small class="precio-por-una">Por 1 u · ${escaparHtml(importe)}</small>`
+    : '';
+}
+
 function filaArticulo(articulo) {
   const visual = adaptarVisualLista(articulo);
   const precioMinorista = partesPrecio(visual.precioMinorista);
@@ -461,9 +469,11 @@ function filaArticulo(articulo) {
       <td class="presentacion-celda">${escaparHtml(visual.presentacion)}</td>
       <td class="precio-celda">
         <span class="precio-web"><span>${escaparHtml(precioMinorista.simbolo)}</span><strong>${escaparHtml(precioMinorista.importe)}</strong></span>
+        ${comparacionPorUna(articulo.minorista_por_una)}
       </td>
       <td class="precio-celda">
         <span class="precio-web precio-mayorista-web"><span>${escaparHtml(precioMayorista.simbolo)}</span><strong>${escaparHtml(precioMayorista.importe)}</strong></span>
+        ${comparacionPorUna(articulo.mayorista_por_una)}
       </td>
       <td class="cantidad-bulto-celda">
         ${condicionHtml}
